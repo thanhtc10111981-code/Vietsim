@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: vietsim-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: vietsim_user
+      POSTGRES_PASSWORD: vietsim_secure_password123
+      POSTGRES_DB: vietsim_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vietsim_user -d vietsim_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: vietsim-nextjs-app
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      - DATABASE_URL=postgres://vietsim_user:vietsim_secure_password123@db:5432/vietsim_db
+      - GEMINI_API_KEY=your-gemini-api-key-here
+      - NEXT_PUBLIC_APP_NAME=VIETSIM - Hệ Thống Quản Lý Sim Số Số 1 Việt Nam
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+    driver: local

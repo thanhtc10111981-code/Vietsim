@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/carrier/sync-to-vietsim?token=SECRET_TOKEN_CHUA_THIET_LAP",
+      "schedule": "*/10 * * * *"
+    }
+  ]
+}
